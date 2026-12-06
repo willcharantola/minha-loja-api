@@ -1,0 +1,255 @@
+// Gerado por introspecção (`npm run prisma:pull`) a partir do banco criado pelos arquivos de
+// database/. NÃO edite os modelos à mão: altere o banco com um novo arquivo SQL numerado e rode
+// a introspecção de novo. Ajustes automáticos: scripts/ajustar-schema-prisma.ts
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["clientes", "sistema"]
+}
+
+model assinatura {
+  id_assinatura         Int               @id @default(autoincrement())
+  id_usuario            Int
+  id_plano              Int
+  status                status_assinatura @default(trial)
+  gateway_cliente_id    String?           @db.VarChar(100)
+  gateway_assinatura_id String?           @unique @db.VarChar(100)
+  fim_trial             DateTime?         @db.Timestamptz(6)
+  proximo_vencimento    DateTime?         @db.Date
+  cancelada_em          DateTime?         @db.Timestamptz(6)
+  created_at            DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime          @default(now()) @db.Timestamptz(6)
+  plano                 plano             @relation(fields: [id_plano], references: [id_plano], onDelete: NoAction, onUpdate: NoAction)
+  usuario               usuario           @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([status], map: "ix_assinatura_status")
+  @@index([id_usuario], map: "ix_assinatura_usuario")
+  @@schema("clientes")
+}
+
+model categoria {
+  id_categoria Int       @id @default(autoincrement())
+  id_negocio   Int
+  nome         String    @db.VarChar(50)
+  ordem        Int       @default(0)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  negocio      negocio   @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade, onUpdate: NoAction)
+  produto      produto[]
+
+  @@unique([id_negocio, nome], map: "uq_categoria_negocio_nome")
+  @@schema("clientes")
+}
+
+model conta_social {
+  id_conta_social Int             @id @default(autoincrement())
+  id_usuario      Int
+  provedor        provedor_social
+  id_no_provedor  String          @db.VarChar(255)
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  usuario         usuario         @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([provedor, id_no_provedor], map: "uq_conta_social_provedor")
+  @@index([id_usuario], map: "ix_conta_social_usuario")
+  @@schema("clientes")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model entrega {
+  id_negocio     Int       @id
+  faz_entrega    Boolean   @default(false)
+  valor          Decimal?  @db.Decimal(10, 2)
+  horario_inicio DateTime? @db.Time(6)
+  horario_fim    DateTime? @db.Time(6)
+  endereco       String?   @db.VarChar(255)
+  observacoes    String?   @db.VarChar(255)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  negocio        negocio   @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("clientes")
+}
+
+model imagem_produto {
+  id_imagem  Int      @id @default(autoincrement())
+  id_produto Int
+  url_imagem String   @db.VarChar(500)
+  principal  Boolean  @default(false)
+  ordem      Int      @default(0)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  produto    produto  @relation(fields: [id_produto], references: [id_produto], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id_produto], map: "ix_imagem_produto")
+  @@schema("clientes")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model negocio {
+  id_negocio              Int                       @id @default(autoincrement())
+  id_usuario              Int                       @unique
+  id_tipo_negocio         Int
+  nome                    String                    @db.VarChar(100)
+  slug                    String                    @unique @db.VarChar(50)
+  cor_base                String?                   @db.VarChar(7)
+  url_logo                String?                   @db.VarChar(500)
+  link_externo            String?                   @db.VarChar(500)
+  link_whatsapp           String?                   @db.VarChar(500)
+  link_instagram          String?                   @db.VarChar(500)
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  url_capa                String?                   @db.VarChar(500)
+  categoria               categoria[]
+  entrega                 entrega?
+  tipo_negocio            tipo_negocio              @relation(fields: [id_tipo_negocio], references: [id_tipo_negocio], onDelete: NoAction, onUpdate: NoAction)
+  usuario                 usuario                   @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, onUpdate: NoAction)
+  negocio_forma_pagamento negocio_forma_pagamento[]
+  produto                 produto[]
+
+  @@index([id_tipo_negocio], map: "ix_negocio_tipo")
+  @@schema("clientes")
+}
+
+model negocio_forma_pagamento {
+  id_negocio         Int
+  id_forma_pagamento Int
+  forma_pagamento    forma_pagamento @relation(fields: [id_forma_pagamento], references: [id_forma_pagamento], onDelete: NoAction, onUpdate: NoAction)
+  negocio            negocio         @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([id_negocio, id_forma_pagamento])
+  @@schema("clientes")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model produto {
+  id_produto     Int              @id @default(autoincrement())
+  id_negocio     Int
+  id_categoria   Int?
+  nome           String           @db.VarChar(100)
+  preco          Decimal          @db.Decimal(10, 2)
+  descricao      String?          @db.VarChar(1000)
+  visivel        Boolean          @default(true)
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  imagem_produto imagem_produto[]
+  categoria      categoria?       @relation(fields: [id_categoria], references: [id_categoria], onUpdate: NoAction)
+  negocio        negocio          @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id_categoria], map: "ix_produto_categoria")
+  @@index([id_negocio], map: "ix_produto_negocio")
+  @@schema("clientes")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model recuperacao_senha {
+  id_recuperacao Int       @id @default(autoincrement())
+  id_usuario     Int
+  codigo_hash    String    @db.VarChar(255)
+  expira_em      DateTime  @db.Timestamptz(6)
+  usado_em       DateTime? @db.Timestamptz(6)
+  tentativas     Int       @default(0)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  usuario        usuario   @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id_usuario], map: "ix_recuperacao_usuario")
+  @@schema("clientes")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model usuario {
+  id_usuario        Int                 @id @default(autoincrement())
+  nome              String              @db.VarChar(100)
+  email             String              @db.VarChar(255)
+  senha_hash        String?             @db.VarChar(255)
+  telefone          String?             @db.VarChar(20)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime            @default(now()) @db.Timestamptz(6)
+  assinatura        assinatura[]
+  conta_social      conta_social[]
+  negocio           negocio?
+  recuperacao_senha recuperacao_senha[]
+
+  @@schema("clientes")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model administrador {
+  id_admin   Int         @id @default(autoincrement())
+  nome       String      @db.VarChar(100)
+  email      String      @db.VarChar(255)
+  senha_hash String      @db.VarChar(255)
+  papel      papel_admin
+  ativo      Boolean     @default(true)
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at DateTime    @default(now()) @db.Timestamptz(6)
+
+  @@schema("sistema")
+}
+
+model configuracao {
+  chave      String   @id @db.VarChar(100)
+  valor      String
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@schema("sistema")
+}
+
+model forma_pagamento {
+  id_forma_pagamento      Int                       @id @default(autoincrement())
+  nome                    String                    @unique @db.VarChar(30)
+  negocio_forma_pagamento negocio_forma_pagamento[]
+
+  @@schema("sistema")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model plano {
+  id_plano        Int          @id @default(autoincrement())
+  nome            String       @db.VarChar(50)
+  preco_mensal    Decimal      @db.Decimal(10, 2)
+  limite_produtos Int?
+  ativo           Boolean      @default(true)
+  created_at      DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime     @default(now()) @db.Timestamptz(6)
+  assinatura      assinatura[]
+
+  @@schema("sistema")
+}
+
+model tipo_negocio {
+  id_tipo_negocio Int       @id @default(autoincrement())
+  nome            String    @unique @db.VarChar(50)
+  negocio         negocio[]
+
+  @@schema("sistema")
+}
+
+enum provedor_social {
+  google
+  apple
+
+  @@schema("clientes")
+}
+
+enum status_assinatura {
+  trial
+  ativa
+  inadimplente
+  cancelada
+
+  @@schema("clientes")
+}
+
+enum papel_admin {
+  suporte
+  financeiro
+  admin
+
+  @@schema("sistema")
+}

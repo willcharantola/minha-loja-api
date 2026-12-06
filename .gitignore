@@ -1,0 +1,30 @@
+# Dependências e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Client do Prisma (gerado no `npm install` / `npm run prisma:generate`)
+src/generated/
+
+# Arquivos enviados no driver de armazenamento local
+uploads/
+
+# Variáveis de ambiente (NUNCA versionar). O modelo fica em .env.example
+.env
+.env.*
+!.env.example
+
+# Certificados (ex.: bundle do RDS)
+*.pem
+
+# Sistema/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
