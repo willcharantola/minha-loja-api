@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import type { ServerResponse } from 'node:http';
 import cookieParser from 'cookie-parser';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -7,6 +8,7 @@ import { FiltroExcecoes } from './comum/filtro-excecoes.filter.js';
 import { criarValidacaoPipe } from './comum/validacao.pipe.js';
 import { DriverStorage, type VariaveisAmbiente } from './config/variaveis-ambiente.js';
 import { PASTA_UPLOADS, ROTA_UPLOADS } from './storage/storage-local.service.js';
+import { TAMANHO_MAXIMO_ARQUIVO, TIPOS_IMAGEM } from './uploads/arquivos.js';
 
 /**
  * Configuração comum da aplicação, usada pelo main.ts e pelos testes e2e,
@@ -18,6 +20,9 @@ export function configurarApp(app: NestExpressApplication): void {
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.enableCors({ origin: config.get('WEB_URL', { infer: true }), credentials: true });
+  // Corpo binário das imagens no envio local (PUT /api/uploads/local/...). Folga de 1 MB para a
+  // API responder 413 com mensagem própria; acima disso o Express recusa antes.
+  app.useBodyParser('raw', { type: Object.keys(TIPOS_IMAGEM), limit: TAMANHO_MAXIMO_ARQUIVO + 1024 * 1024 });
   app.useGlobalPipes(criarValidacaoPipe());
   app.useGlobalFilters(new FiltroExcecoes());
   app.disable('x-powered-by');
@@ -28,6 +33,8 @@ export function configurarApp(app: NestExpressApplication): void {
       index: false,
       dotfiles: 'deny',
       fallthrough: true,
+      // Impede o navegador de interpretar o arquivo como outro tipo (ex.: HTML).
+      setHeaders: (res: ServerResponse) => res.setHeader('X-Content-Type-Options', 'nosniff'),
     });
   }
 
@@ -36,7 +43,7 @@ export function configurarApp(app: NestExpressApplication): void {
     new DocumentBuilder()
       .setTitle('Minha Loja API')
       .setDescription('API do Minha Loja. Rotas autenticadas usam o cookie de sessão (JWT).')
-      .setVersion('0.2.0')
+      .setVersion('0.3.0')
       .addCookieAuth(NOME_COOKIE_SESSAO)
       .build(),
   );
