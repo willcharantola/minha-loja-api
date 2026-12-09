@@ -26,6 +26,14 @@ Visão geral, regras de negócio e convenções: `../CLAUDE.md` (pasta comum). E
 - Erros: lance `HttpException` com mensagem em português; o `FiltroExcecoes` padroniza o formato.
   Mensagens de validação ficam nos decorators dos DTOs, em português.
 - Arquivos: injete `StorageService` (abstrato). Chaves no formato `negocios/<id_negocio>/<pasta>/<arquivo>`.
+  Regras de posse em `ArquivosService` (`src/uploads/`): `validarUrl` antes de gravar uma URL de imagem e
+  `removerPorUrl` ao trocar/apagar.
+- **Todo recurso do usuário passa pelo negócio dele:** obtenha `id_negocio` com
+  `NegocioService.idDoUsuario()` e filtre por ele (`findFirst({ where: { id, id_negocio } })`); recurso de
+  outro negócio responde 404. IDs da URL usam `IdPipe` (`src/comum/id.pipe.ts`).
+- Erro de um campo específico: `erroDeCampo(campo, mensagem)` / `conflitoDeCampo` (`src/comum/erros.ts`).
+- Campos opcionais que podem ser limpos: `@apararOuNulo()` + `@IsOptional()`. Campos opcionais que **não**
+  podem ser null no PATCH: `ValidateIf(o => o.campo !== undefined)` (`IsOptional` deixaria passar null).
 - O usuário `minhaloja_api` só **lê** o schema `sistema` e não enxerga `sistema.administrador`.
   O painel admin (Fase 7) usará outro client com `DATABASE_URL_ADMIN`.
 - **Autenticação:** o `JwtAuthGuard` é global (APP_GUARD); toda rota exige sessão, exceto as marcadas
