@@ -48,3 +48,5 @@ Visão geral, regras de negócio e convenções: `../CLAUDE.md` (pasta comum). E
   o que criaram no fim.
 - `scripts/*.ts` rodam direto no Node (type stripping), sem compilação: não use sintaxe exclusiva de
   TypeScript que gere código (enums, parameter properties) nesses arquivos.
+- Rota pública (`src/publico/`): `@Publico()`, só dados que o cliente final pode ver. Ao mudar o que ela
+  devolve, regenere os tipos do front.

@@ -43,7 +43,7 @@ export function configurarApp(app: NestExpressApplication): void {
     new DocumentBuilder()
       .setTitle('Minha Loja API')
       .setDescription('API do Minha Loja. Rotas autenticadas usam o cookie de sessão (JWT).')
-      .setVersion('0.3.0')
+      .setVersion('0.4.0')
       .addCookieAuth(NOME_COOKIE_SESSAO)
       .build(),
   );
