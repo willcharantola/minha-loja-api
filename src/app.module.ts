@@ -9,6 +9,7 @@ import { ListasModule } from './listas/listas.module.js';
 import { NegocioModule } from './negocio/negocio.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProdutosModule } from './produtos/produtos.module.js';
+import { PublicoModule } from './publico/publico.module.js';
 import { SaudeController } from './saude/saude.controller.js';
 import { StorageModule } from './storage/storage.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
@@ -26,6 +27,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
     CategoriasModule,
     ProdutosModule,
     UploadsModule,
+    PublicoModule,
   ],
   controllers: [SaudeController],
 })
