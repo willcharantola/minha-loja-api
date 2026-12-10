@@ -8,7 +8,7 @@ coverage/
 src/generated/
 
 # Arquivos enviados no driver de armazenamento local
-uploads/
+/uploads/
 
 # Variáveis de ambiente (NUNCA versionar). O modelo fica em .env.example
 .env
